@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAINEL GERENCIAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div id="auth-container" class="auth-wrapper">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo-dot"></div>
+            <h2>PAINEL GERENCIAL</h2>
+
+        </div>
+        
+        <div class="input-group">
+            <label for="inp-email">E-mail</label>
+            <input type="email" id="inp-email" placeholder="nome@empresa.com">
+        </div>
+        
+        <div class="input-group">
+            <label for="inp-senha">Senha</label>
+            <input type="password" id="inp-senha" placeholder="••••••••">
+        </div>
+
+        <button id="btn-entrar" class="btn-login-master">ENTRAR</button>
+        <span id="login-error" class="error-msg"></span>
+    </div>
+</div>
+
+<div id="dashboard-wrapper" style="display: none;">
+    
+    <header>
+        <div class="logo">
+            <div class="logo-dot"></div>
+            <div>
+                <h1>CENTRAL DE OCORRÊNCIAS</h1>
+                <span id="user-role-badge">PAINEL GERENCIAL</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div id="user-info">
+                <span id="user-email-label"></span>
+                <button class="btn-sair" id="btn-sair">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="period-tabs">
+        <div class="tab-card active" data-period="dia" onclick="setPeriod('dia')">
+            <div class="tab-label">Hoje</div>
+            <div class="tab-count" id="count-dia">0</div>
+        </div>
+        <div class="tab-card" data-period="mes" onclick="setPeriod('mes')">
+            <div class="tab-label">MENSAL</div>
+            <div class="tab-count" id="count-mes">0</div>
+        </div>
+        <div class="tab-card" data-period="ano" onclick="setPeriod('ano')">
+            <div class="tab-label">ANUAL</div>
+            <div class="tab-count" id="count-ano">0</div>
+        </div>
+        <div class="tab-card" data-period="todos" onclick="setPeriod('todos')">
+            <div class="tab-label">Total Geral</div>
+            <div class="tab-count" id="count-todos">0</div>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-title">Filtros Avançados</div>
+        <div class="filter-grid">
+            <div class="filter-group">
+                <label>Data Início</label>
+                <input type="date" id="f-data-ini" class="filter-input">
+            </div>
+            <div class="filter-group">
+                <label>Data Fim</label>
+                <input type="date" id="f-data-fim" class="filter-input">
+            </div>
+            <div class="filter-group filter-group-local">
+                <label>Local</label>
+                <div class="local-search">
+                    <input type="text" id="f-local" class="filter-input" placeholder="Todos" autocomplete="off">
+                    <div id="lista-locais" class="local-options hidden"></div>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>Código</label>
+                <select id="f-codigo" class="filter-input"><option value="">Todos</option></select>
+            </div>
+            <div class="filter-group">
+                <label>Agente/Condutor</label>
+                <select id="f-condutor" class="filter-input"><option value="">Todos</option></select>
+            </div>
+            <div class="filter-actions">
+                <button class="btn-limpar" onclick="limparFiltros()">Limpar</button>
+                <button class="btn-aplicar" onclick="aplicarFiltros()">Aplicar Filtros</button>
+                <button class="btn-relatorio" onclick="abrirModalRelatorio()">Gerar Relatório</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="body-grid">
+        <div class="card card-table">
+            <div class="card-header">
+                <span class="card-title">Registro de Ocorrências</span>
+                <span class="card-badge" id="badge-tabela">0 registros</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="sortTabelaOcorrencias('numero_ocorrencia')" style="cursor:pointer">Nº<span class="sort-icon"></span></th>
+                            <th onclick="sortTabelaOcorrencias('data')" style="cursor:pointer">Data<span class="sort-icon"></span></th>
+                            <th onclick="sortTabelaOcorrencias('codigo_descricao')" style="cursor:pointer">Código<span class="sort-icon"></span></th>
+                            <th onclick="sortTabelaOcorrencias('local')" style="cursor:pointer">Local<span class="sort-icon"></span></th>
+                            <th onclick="sortTabelaOcorrencias('id_viatura_vinculada')" style="cursor:pointer">Viatura<span class="sort-icon"></span></th>
+                            <th onclick="sortTabelaOcorrencias('condutor')" style="cursor:pointer">Condutor<span class="sort-icon"></span></th>
+                            <th onclick="sortTabelaOcorrencias('apoio')" style="cursor:pointer">Apoio<span class="sort-icon"></span></th>
+                            <th onclick="sortTabelaOcorrencias('hora_inicial')" style="cursor:pointer">Início<span class="sort-icon"></span></th>
+                            <th onclick="sortTabelaOcorrencias('hora_final')" style="cursor:pointer">Fim<span class="sort-icon"></span></th>
+                            <th onclick="sortTabelaOcorrencias('status')" style="cursor:pointer">Status<span class="sort-icon"></span></th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-body">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">QUANTIDADE DE OCORRÊNCIAS (BRUTO)</span></div>
+            <div class="resumo-table-wrap">
+                <table class="resumo-table">
+                    <thead><tr>
+                        <th onclick="sortResumoTable('tabela-qtd-corpo','label','qtd')" style="cursor:pointer">CÓDIGO<span class="sort-icon"></span></th>
+                        <th onclick="sortResumoTable('tabela-qtd-corpo','val','qtd')" style="cursor:pointer">TOTAL DE OCORRÊNCIAS<span class="sort-icon"></span></th>
+                    </tr></thead>
+                    <tbody id="tabela-qtd-corpo"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">QUANTIDADE DE OCORRÊNCIAS (VALOR PERCENTUAL)</span></div>
+            <div class="resumo-chart-wrap">
+                <canvas id="chart-qtd"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">TEMPO POR CÓDIGO (VALOR BRUTO)</span></div>
+            <div class="resumo-table-wrap">
+                <table class="resumo-table">
+                    <thead><tr>
+                        <th onclick="sortResumoTable('tabela-horas-corpo','label','horas')" style="cursor:pointer">CÓDIGO<span class="sort-icon"></span></th>
+                        <th onclick="sortResumoTable('tabela-horas-corpo','val','horas')" style="cursor:pointer">TOTAL DE HORAS<span class="sort-icon"></span></th>
+                    </tr></thead>
+                    <tbody id="tabela-horas-corpo"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="card-title">TEMPO POR CÓDIGO (VALOR PERCENTUAL)</span></div>
+            <div class="resumo-chart-wrap">
+                <canvas id="chart-horas"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal-relatorio" class="modal-overlay hidden">
+    <div class="modal-card modal-card-relatorio">
+        <h3>Gerar Relatório</h3>
+        <div class="relatorio-config">
+            <div class="relatorio-config-head">
+                <strong>Dados do relatório</strong>
+                <span id="relatorio-contagem">0 registros filtrados</span>
+            </div>
+            <div class="relatorio-options">
+                <label><input type="checkbox" id="rel-opt-indicadores" checked> Indicadores gerais</label>
+                <label><input type="checkbox" id="rel-opt-filtros" checked> Filtros aplicados</label>
+                <label><input type="checkbox" id="rel-opt-qtd" checked> Quantidade por código</label>
+                <label><input type="checkbox" id="rel-opt-tempo" checked> Tempo por código</label>
+                <label><input type="checkbox" id="rel-opt-tabela" checked> Tabela detalhada</label>
+                <label><input type="checkbox" id="rel-opt-graficos"> Gráficos percentuais</label>
+                <label><input type="checkbox" id="rel-opt-observacoes"> Observações</label>
+                <label><input type="checkbox" id="rel-opt-fotos"> Fotos</label>
+            </div>
+            <div class="relatorio-actions">
+                <button class="btn-limpar" onclick="fecharModalRelatorio()">Cancelar</button>
+                <button class="btn-aplicar" onclick="gerarPreviaRelatorio()">Atualizar Prévia</button>
+                <button class="btn-relatorio" onclick="baixarPDFRelatorio()">Baixar PDF</button>
+            </div>
+        </div>
+        <div id="relatorio-preview" class="relatorio-preview"></div>
+    </div>
+</div>
+
+<div id="modal-ocorrencia" class="modal-overlay hidden">
+    <div class="modal-card">
+        <h3>Detalhes da Ocorrência</h3>
+        <div class="modal-body" id="modal-oc-body"></div>
+        <div class="modal-footer">
+            <button class="btn-fechar-modal" onclick="fecharModalOcorrencia()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
